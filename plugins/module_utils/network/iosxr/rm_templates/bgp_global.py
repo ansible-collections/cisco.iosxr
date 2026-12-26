@@ -930,10 +930,10 @@ class Bgp_globalTemplate(NetworkTemplate):
             "name": "bgp_graceful_maintenance",
             "getval": re.compile(
                 r"""
-                \s+graceful-maintenance\sactivate\s(?P<graceful_maintenance>\S*)
+                \s+graceful-maintenance\sactivate\s(?P<graceful_maintenance>\S+(\s\S+)*)
                 $""", re.VERBOSE,
             ),
-            "setval": "graceful_maintenance {{graceful_maintenance.activate}}",
+            "setval": "graceful-maintenance activate {{graceful_maintenance.activate}}",
             "compval": "graceful_maintenance.activate",
             "result": {
                 "graceful_maintenance": {"activate": "{{ graceful_maintenance }}"},

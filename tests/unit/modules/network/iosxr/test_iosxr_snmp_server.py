@@ -3610,3 +3610,19 @@ class TestIosxrSnmpServerModule(TestIosxrModule):
             },
         }
         self.assertEqual(parsed_list, result["parsed"])
+
+    def test_iosxr_snmp_server_inform(self):
+        inform = dict(pending=10, retries=5, timeout=30)
+        commands = [
+            "snmp-server inform timeout 30",
+            "snmp-server inform retries 5",
+            "snmp-server inform pending 10",
+        ]
+        self.get_config.return_value = ""
+        set_module_args(dict(config=dict(inform=inform), state="merged"))
+        result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], commands)
+
+        self.get_config.return_value = "\n".join(commands) + "\n"
+        set_module_args(dict(config=dict(inform=inform), state="merged"))
+        self.execute_module(changed=False, commands=[])

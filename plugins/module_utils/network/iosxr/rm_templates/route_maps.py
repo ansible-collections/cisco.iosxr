@@ -967,7 +967,7 @@ class Route_mapsTemplate(NetworkTemplate):
                 \s*set\spath-selection\sbest-path
                 $""", re.VERBOSE,
             ),
-            "setval": "set path-selection best_path",
+            "setval": "set path-selection best-path",
             "result": {
                 "policies": {
                     "set": {
@@ -982,7 +982,7 @@ class Route_mapsTemplate(NetworkTemplate):
             "name": "set.path_selection.group_best",
             "getval": re.compile(
                 r"""
-                \s*set\spath-selection\sbest-path\sadvertise
+                \s*set\spath-selection\sgroup-best\sadvertise
                 $""", re.VERBOSE,
             ),
             "setval": "set path-selection group-best advertise",
@@ -1000,10 +1000,10 @@ class Route_mapsTemplate(NetworkTemplate):
             "name": "set.path_selection.multiplath",
             "getval": re.compile(
                 r"""
-                \s*set\spath-selection\smultiplath\sadvertise
+                \s*set\spath-selection\smultipath\sadvertise
                 $""", re.VERBOSE,
             ),
-            "setval": "set path-selection multiplath advertise",
+            "setval": "set path-selection multipath advertise",
             "result": {
                 "policies": {
                     "set": {

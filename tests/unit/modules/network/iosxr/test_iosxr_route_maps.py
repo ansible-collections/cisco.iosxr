@@ -1601,3 +1601,27 @@ class TestIosxrRouteMapsModule(TestIosxrModule):
         )
         result = self.execute_module(failed=True)
         self.assertIn("mutually exclusive", result["msg"].lower())
+
+    def test_iosxr_route_maps_path_selection(self):
+        for option, command in (
+            ("best_path", "set path-selection best-path"),
+            ("group_best", "set path-selection group-best advertise"),
+            ("multiplath", "set path-selection multipath advertise"),
+        ):
+            config = [{"name": "TEST-PATH", "global": {"set": {"path_selection": {option: True}}}}]
+            with self.subTest(option=option):
+                self.get_config.return_value = ""
+                self.get_config_data.return_value = ""
+                set_module_args(dict(config=config, state="merged"))
+                result = self.execute_module(changed=True)
+                self.assertEqual(
+                    result["commands"],
+                    ["route-policy TEST-PATH", command, "end-policy"],
+                )
+
+                self.get_config.return_value = "route-policy TEST-PATH"
+                self.get_config_data.return_value = (
+                    "route-policy TEST-PATH\n  " + command + "\nend-policy\n"
+                )
+                set_module_args(dict(config=config, state="merged"))
+                self.execute_module(changed=False, commands=[])

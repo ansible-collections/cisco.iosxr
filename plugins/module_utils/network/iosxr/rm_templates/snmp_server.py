@@ -703,7 +703,7 @@ class Snmp_serverTemplate(NetworkTemplate):
                 (\stimeout\s(?P<timeout>\d+))?
                 $""", re.VERBOSE,
             ),
-            "setval": "snmp-server inform pending {{inform.timeout}}",
+            "setval": "snmp-server inform timeout {{inform.timeout}}",
             "result": {
                 "inform": {
                     "timeout": "{{timeout}}",

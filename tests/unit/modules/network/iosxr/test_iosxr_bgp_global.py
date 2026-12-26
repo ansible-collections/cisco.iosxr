@@ -899,3 +899,17 @@ class TestIosxrBgpGlobalModule(TestIosxrModule):
         )
 
         self.execute_module(changed=False, commands=[])
+
+    def test_iosxr_bgp_global_graceful_maintenance(self):
+        for value in ("all-neighbors", "retain-routes", "all-neighbors retain-routes"):
+            command = "graceful-maintenance activate " + value
+            config = dict(as_number="65536", graceful_maintenance=dict(activate=value))
+            with self.subTest(activate=value):
+                self.get_config.return_value = "router bgp 65536\n"
+                set_module_args(dict(config=config, state="merged"))
+                result = self.execute_module(changed=True)
+                self.assertEqual(result["commands"], ["router bgp 65536", command])
+
+                self.get_config.return_value = "router bgp 65536\n " + command + "\n"
+                set_module_args(dict(config=config, state="merged"))
+                self.execute_module(changed=False, commands=[])

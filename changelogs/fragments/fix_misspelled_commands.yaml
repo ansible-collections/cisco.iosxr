@@ -1,0 +1,6 @@
+---
+bugfixes:
+  - iosxr_bgp_address_family - Fix the commands generated for ``distance`` and ``client_to_client.reflection.cluster_id_disable``, and gather cluster IDs in dotted format.
+  - iosxr_bgp_global - Fix the command generated for ``graceful_maintenance.activate`` and gather ``all-neighbors retain-routes``.
+  - iosxr_route_maps - Fix the commands generated for ``path_selection.best_path`` and ``path_selection.multiplath``, and gather ``path_selection.group_best``.
+  - iosxr_snmp_server - Render ``inform.timeout`` as ``timeout`` instead of ``pending``.

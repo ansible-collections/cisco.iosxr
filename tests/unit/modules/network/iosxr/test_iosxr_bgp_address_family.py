@@ -382,3 +382,60 @@ class TestIosxrBgpGlobalModule(TestIosxrModule):
         }
 
         self.assertEqual(parsed_list, result["parsed"])
+
+    def test_iosxr_bgp_address_family_distance_and_cluster_id(self):
+        config = dict(
+            as_number="65536",
+            address_family=[
+                dict(
+                    afi="ipv4",
+                    safi="unicast",
+                    bgp=dict(
+                        client_to_client=dict(
+                            reflection=dict(
+                                cluster_id_disable=dict(cluster_id="192.0.2.5", disable=True),
+                            ),
+                        ),
+                    ),
+                    distance=dict(
+                        routes_external_to_as=20,
+                        routes_internal_to_as=200,
+                        local_routes=210,
+                    ),
+                ),
+            ],
+        )
+        self.get_config.return_value = "router bgp 65536\n"
+        set_module_args(dict(config=config, state="merged"))
+        commands = [
+            "router bgp 65536",
+            "address-family ipv4 unicast",
+            "bgp client-to-client reflection cluster-id 192.0.2.5 disable",
+            "distance bgp 20 200 210",
+        ]
+        result = self.execute_module(changed=True)
+        self.assertEqual(result["commands"], commands)
+
+        self.get_config.return_value = dedent(
+            """\
+            router bgp 65536
+             address-family ipv4 unicast
+              bgp client-to-client reflection cluster-id 192.0.2.5 disable
+              distance bgp 20 200 210
+            """,
+        )
+        set_module_args(dict(config=config, state="merged"))
+        self.execute_module(changed=False, commands=[])
+
+    def test_iosxr_bgp_address_family_cluster_id_without_disable(self):
+        reflection = dict(cluster_id_disable=dict(cluster_id="192.0.2.5", disable=False))
+        af = dict(
+            afi="ipv4",
+            safi="unicast",
+            bgp=dict(client_to_client=dict(reflection=reflection)),
+        )
+        self.get_config.return_value = "router bgp 65536\n"
+        set_module_args(
+            dict(config=dict(as_number="65536", address_family=[af]), state="merged"),
+        )
+        self.execute_module(changed=False, commands=[])

@@ -61,6 +61,14 @@ def _tmpl_bgp_origin_as_validation(config_data):
         return command
 
 
+def _tmpl_bgp_client_to_client_reflection_cluster_id(config_data):
+    cluster_conf = config_data["bgp"]["client_to_client"]["reflection"]["cluster_id_disable"]
+    if cluster_conf.get("cluster_id") and cluster_conf.get("disable"):
+        return "bgp client-to-client reflection cluster-id {cluster_id} disable".format(
+            **cluster_conf,
+        )
+
+
 def _tmpl_bgp_dampening(config_data):
     dampening_conf = config_data.get("bgp", {}).get("dampening", {})
     if dampening_conf:
@@ -511,13 +519,12 @@ class Bgp_address_familyTemplate(NetworkTemplate):
             "getval": re.compile(
                 r"""
                 \s+bgp\sclient-to-client
-                (\sreflection\scluster-id(?P<cs_id>\s\d+))?
+                (\sreflection\scluster-id\s(?P<cs_id>\S+))?
                 (\sdisable(?P<disable>))?
                 $""", re.VERBOSE,
             ),
-            "setval": "bgp client-to-clinet reflection cluster-id "
-                      "{{ bgp.client_to_client.reflection.cluster_id }} disable",
-            "compval": "bgp.client_to_client.reflection.cluster_id",
+            "setval": _tmpl_bgp_client_to_client_reflection_cluster_id,
+            "compval": "bgp.client_to_client.reflection.cluster_id_disable",
             "result": {
                 "address_family": {
                     '{{"address_family_" + afi + "_" + safi + "_vrf_" + vrf|d() }}': {
@@ -683,8 +690,8 @@ class Bgp_address_familyTemplate(NetworkTemplate):
                 (\s(?P<local>\d+))?
                 $""", re.VERBOSE,
             ),
-            "setval": "distnace bgp {{distnace.bgp.routes_external_to_as}} "
-                      "{{distnace.bgp.routes_internal_to_as}} {{distnace.bgp.local_routes}}",
+            "setval": "distance bgp {{distance.routes_external_to_as}} "
+                      "{{distance.routes_internal_to_as}} {{distance.local_routes}}",
             "result": {
                 "address_family": {
                     '{{"address_family_" + afi + "_" + safi + "_vrf_" + vrf|d() }}': {
