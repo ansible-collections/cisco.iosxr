@@ -550,7 +550,7 @@ class TestIosxrOspfV2Module(TestIosxrModule):
                     with patch.object(self, "load_fixtures"):
                         self.execute_show_command.side_effect = None
                         self.execute_show_command.return_value = "router ospf 30\n {0}\n!".format(
-                            line
+                            line,
                         )
                         self.execute_module(changed=False, commands=[])
 
@@ -569,7 +569,7 @@ class TestIosxrOspfV2Module(TestIosxrModule):
                     with patch.object(self, "load_fixtures"):
                         self.execute_show_command.side_effect = None
                         self.execute_show_command.return_value = "router ospf 30\n {0}\n!".format(
-                            line
+                            line,
                         )
                         self.execute_module(
                             changed=True,
