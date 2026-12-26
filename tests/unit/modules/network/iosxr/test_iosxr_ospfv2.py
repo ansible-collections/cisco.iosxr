@@ -513,3 +513,99 @@ class TestIosxrOspfV2Module(TestIosxrModule):
         ]
         result = self.execute_module(changed=False)
         self.assertEqual(result["rendered"], commands)
+
+    def test_iosxr_ospfv2_security_ttl_rendered(self):
+        for security_ttl, commands in (
+            (dict(set=True), ["security ttl"]),
+            (dict(hops=5), ["security ttl hops 5"]),
+            (dict(set=True, hops=5), ["security ttl hops 5"]),
+            (dict(set=False), []),
+        ):
+            with self.subTest(security_ttl=security_ttl):
+                set_module_args(
+                    dict(
+                        config=dict(processes=[dict(process_id="60", security_ttl=security_ttl)]),
+                        state="rendered",
+                    ),
+                )
+                result = self.execute_module(changed=False)
+                self.assertEqual(result["rendered"], ["router ospf 60"] + commands)
+
+    def test_iosxr_ospfv2_security_ttl_idempotent(self):
+        for line, security_ttl in (
+            ("security ttl", dict(set=True)),
+            ("security ttl hops 5", dict(hops=5)),
+            ("security ttl hops 5", dict(set=True, hops=5)),
+        ):
+            for state in ("merged", "replaced", "overridden"):
+                with self.subTest(line=line, state=state):
+                    set_module_args(
+                        dict(
+                            config=dict(
+                                processes=[dict(process_id="30", security_ttl=security_ttl)],
+                            ),
+                            state=state,
+                        ),
+                    )
+                    with patch.object(self, "load_fixtures"):
+                        self.execute_show_command.side_effect = None
+                        self.execute_show_command.return_value = "router ospf 30\n {0}\n!".format(
+                            line
+                        )
+                        self.execute_module(changed=False, commands=[])
+
+    def test_iosxr_ospfv2_security_ttl_set_false(self):
+        for line in ("security ttl", "security ttl hops 5"):
+            for state in ("merged", "replaced", "overridden"):
+                with self.subTest(line=line, state=state):
+                    set_module_args(
+                        dict(
+                            config=dict(
+                                processes=[dict(process_id="30", security_ttl=dict(set=False))],
+                            ),
+                            state=state,
+                        ),
+                    )
+                    with patch.object(self, "load_fixtures"):
+                        self.execute_show_command.side_effect = None
+                        self.execute_show_command.return_value = "router ospf 30\n {0}\n!".format(
+                            line
+                        )
+                        self.execute_module(
+                            changed=True,
+                            commands=["router ospf 30", "no security ttl"],
+                        )
+
+    def test_iosxr_ospfv2_security_ttl_removed(self):
+        set_module_args(
+            dict(config=dict(processes=[dict(process_id="30", cost=2)]), state="replaced"),
+        )
+        with patch.object(self, "load_fixtures"):
+            self.execute_show_command.side_effect = None
+            self.execute_show_command.return_value = (
+                "router ospf 30\n cost 2\n security ttl hops 5\n!"
+            )
+            self.execute_module(
+                changed=True,
+                commands=["router ospf 30", "no security ttl hops 5"],
+            )
+
+    def test_iosxr_ospfv2_microloop_avoidance_rendered(self):
+        for microloop_avoidance, command in (
+            (dict(protected=True), "microloop avoidance protected"),
+            (dict(segment_routing=True), "microloop avoidance segment-routing"),
+            (dict(rib_update_delay=1000), "microloop avoidance rib-update-delay 1000"),
+        ):
+            with self.subTest(microloop_avoidance=microloop_avoidance):
+                set_module_args(
+                    dict(
+                        config=dict(
+                            processes=[
+                                dict(process_id="60", microloop_avoidance=microloop_avoidance),
+                            ],
+                        ),
+                        state="rendered",
+                    ),
+                )
+                result = self.execute_module(changed=False)
+                self.assertEqual(result["rendered"], ["router ospf 60", command])

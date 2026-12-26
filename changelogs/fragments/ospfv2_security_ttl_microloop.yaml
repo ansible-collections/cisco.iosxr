@@ -1,0 +1,4 @@
+---
+bugfixes:
+  - iosxr_ospfv2 - fix ``security_ttl``, which was accepted but never sent to the device.
+  - iosxr_ospfv2 - fix the ``segment_routing`` command and the crash with ``rib_update_delay`` in ``microloop_avoidance``.
