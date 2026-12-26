@@ -167,6 +167,12 @@ class Ospfv2(ResourceModule):
         if self.state == "merged":
             wantd = dict_merge(haved, wantd)
 
+        # the device config only gives the hops when both are set
+        for want in wantd.values():
+            security_ttl = want.get("security_ttl", {})
+            if security_ttl.get("set") and security_ttl.get("hops"):
+                security_ttl.pop("set")
+
         # if state is deleted, limit the have to anything in want
         # set want to nothing
         if self.state == "deleted":
@@ -240,6 +246,7 @@ class Ospfv2(ResourceModule):
             "microloop_avoidance",
             "prefix_suppression",
             "protocol_shutdown",
+            "security",
             "timers.lsa",
             "timers.graceful_shutdown",
             "throttle.lsa_all",

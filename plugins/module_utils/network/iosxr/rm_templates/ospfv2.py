@@ -53,11 +53,11 @@ def _tmplt_ospf_bfd(config_data):
 
 def _tmplt_ospf_security(config_data):
     if "security_ttl" in config_data:
-        command = "security_ttl"
-        if "set" in config_data["security_ttl"]:
-            command += " ttl"
-        elif config_data["security_ttl"].get("hops"):
-            command += " ttl hops {0}".format(
+        if config_data["security_ttl"].get("set") is False:
+            return "no security ttl"
+        command = "security ttl"
+        if config_data["security_ttl"].get("hops"):
+            command += " hops {0}".format(
                 config_data["security_ttl"].get("hops"),
             )
         return command
@@ -216,10 +216,10 @@ def _tmplt_microloop_avoidance(config_data):
         if "protected" in config_data["microloop_avoidance"]:
             command += " protected"
         if "segment_routing" in config_data["microloop_avoidance"]:
-            command += " segment_routing"
+            command += " segment-routing"
         if "rib_update_delay" in config_data["microloop_avoidance"]:
-            command += " rin-update-delay {0}".config_data["microloop_avoidance"].get(
-                "rib_update_delay",
+            command += " rib-update-delay {0}".format(
+                config_data["microloop_avoidance"].get("rib_update_delay"),
             )
         return command
 
@@ -1220,6 +1220,7 @@ class Ospfv2Template(NetworkTemplate):
                 re.VERBOSE,
             ),
             "setval": _tmplt_ospf_security,
+            "compval": "security_ttl",
             "result": {
                 "processes": {
                     "{{ pid }}": {
